@@ -734,13 +734,36 @@ df_clean.write \
   }
 
   @media (max-width: 768px) {
-    [data-project="aws"] h1 { font-size: 3rem; }
-    [data-project="aws"] .aws-nav { width: 95%; padding: 0.75rem 1.5rem; }
+    [data-project="aws"] h1 { font-size: 2.75rem; }
+    [data-project="aws"] h2 { font-size: 2rem; }
     [data-project="aws"] .nav-links { display: none; }
+    [data-project="aws"] .nav-cta { display: none; }
+    [data-project="aws"] .nav-container { padding: 0.65rem 1.25rem; }
+    [data-project="aws"] .logo-text-group { display: none; }
+    [data-project="aws"] .aws-container { padding: 0 1.25rem; }
     [data-project="aws"] .steps-menu-horizontal { grid-template-columns: 1fr; }
     [data-project="aws"] .ecosystem-grid { grid-template-columns: 1fr; }
     [data-project="aws"] .decision-content { padding: 2rem 1.5rem; }
-    [data-project="aws"] .profile-card, [data-project="aws"] .cta-card { padding: 2.5rem 1.5rem; }
-    [data-project="aws"] .footer-container { flex-direction: column; gap: 1.5rem; text-align: center; }
+    [data-project="aws"] .hero-actions { flex-direction: column; gap: 0.85rem; }
+    [data-project="aws"] .hero-actions .btn { width: 100%; justify-content: center; }
+    [data-project="aws"] .visual-pane-content pre { font-size: 0.72rem; }
+    [data-project="aws"] .challenge-section { padding: 4rem 0; }
+    [data-project="aws"] .metrics-strip { flex-wrap: wrap; gap: 1rem; padding: 1.5rem; }
+    [data-project="aws"] .metric-item { flex: 1 1 45%; border-right: none; border-bottom: none; }
+  }
+
+  @media (max-width: 480px) {
+    [data-project="aws"] h1 { font-size: 2.1rem; }
+    [data-project="aws"] h2 { font-size: 1.65rem; }
+    [data-project="aws"] .hero-section { padding: 7rem 0 3rem; }
+    [data-project="aws"] .hero-role { font-size: 1.15rem; }
+    [data-project="aws"] .hero-subtitle { font-size: 0.92rem; }
+    [data-project="aws"] .hero-visual { display: none; }
+    [data-project="aws"] .metric-item { flex: 1 1 100%; }
+    [data-project="aws"] .panel-tab { padding: 1rem; font-size: 0.85rem; }
+    [data-project="aws"] .panel-body { padding: 1.5rem 1rem; }
+    [data-project="aws"] .eco-card { padding: 1.5rem; }
+    [data-project="aws"] .challenge-box { padding: 2rem 1.5rem; }
+    [data-project="aws"] .section-header { margin-bottom: 2rem; }
   }
 </style>

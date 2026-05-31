@@ -23,6 +23,7 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 /* ─── Hero component styles ─────────────────────────────────── */
@@ -211,6 +212,14 @@ body {
 @media (max-width: 640px) {
   .hero-name { font-size: 2.2rem; }
   .photo-ring { width: 150px; height: 150px; }
+  .hero-bio-text p { font-size: 0.88rem; }
+  .cta-primary, .cta-outline { width: 100%; justify-content: center; }
+  .hero-ctas { flex-direction: column; width: 100%; max-width: 320px; }
+}
+
+@media (max-width: 480px) {
+  .hero-name { font-size: 1.95rem; }
+  .photo-ring { width: 130px; height: 130px; }
 }
 
 /* ─── Pipeline Viz component ─────────────────────────────────── */
