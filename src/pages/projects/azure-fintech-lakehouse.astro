@@ -1,0 +1,7 @@
+---
+import ProjectPage from "../../components/ProjectPage.astro";
+import { getProject } from "../../data/projects";
+
+const project = getProject("azure-fintech-lakehouse")!;
+---
+<ProjectPage project={project} />

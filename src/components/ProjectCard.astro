@@ -1,0 +1,76 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+
+const statusLabel = project.status === "live" ? "Live · deployable" : "Architecture + code";
+---
+
+{project.hasLanding ? (
+  <a
+    href={`/projects/${project.slug}`}
+    class="glass-card project-card group flex flex-col p-6"
+    style={`--card-accent: ${project.accent}`}
+  >
+    <div class="flex items-center justify-between">
+      <span
+        class="rounded-md px-2.5 py-1 font-mono text-xs font-semibold"
+        style={`background:${project.accent}22; color:${project.accent}`}
+      >
+        {project.cloud}
+      </span>
+      <span class="font-mono text-xs text-[var(--color-fg-muted)]">{statusLabel}</span>
+    </div>
+
+    <h3 class="mt-4 text-xl font-bold" style="color: var(--color-fg)">
+      {project.title}
+    </h3>
+    <p class="mt-1 font-mono text-xs text-[var(--color-fg-muted)]">{project.domain}</p>
+    <p class="mt-3 flex-1 text-sm text-[var(--color-fg-muted)]">{project.tagline}</p>
+
+    <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold" style={`color: ${project.accent}`}>
+      Open case study
+      <span class="transition group-hover:translate-x-1">→</span>
+    </span>
+  </a>
+) : (
+  <div
+    class="glass-card project-card project-card--no-link flex flex-col p-6"
+    style={`--card-accent: ${project.accent}`}
+  >
+    <div class="flex items-center justify-between">
+      <span
+        class="rounded-md px-2.5 py-1 font-mono text-xs font-semibold"
+        style={`background:${project.accent}22; color:${project.accent}`}
+      >
+        {project.cloud}
+      </span>
+      <span class="font-mono text-xs text-[var(--color-fg-muted)]">{statusLabel}</span>
+    </div>
+
+    <h3 class="mt-4 text-xl font-bold" style="color: var(--color-fg)">
+      {project.title}
+    </h3>
+    <p class="mt-1 font-mono text-xs text-[var(--color-fg-muted)]">{project.domain}</p>
+    <p class="mt-3 flex-1 text-sm text-[var(--color-fg-muted)]">{project.tagline}</p>
+  </div>
+)}
+
+<style>
+  .project-card {
+    border-top: 2px solid var(--card-accent, var(--color-line));
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+  }
+  .project-card:not(.project-card--no-link):hover {
+    border-top-color: var(--card-accent);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--card-accent) 18%, transparent),
+                0 8px 32px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+  }
+  .project-card--no-link {
+    cursor: default;
+  }
+</style>

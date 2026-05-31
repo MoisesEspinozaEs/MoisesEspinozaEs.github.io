@@ -1,0 +1,89 @@
+---
+const groups = [
+  { title: "Clouds",          color: "#ff6b35", items: ["AWS", "Google Cloud", "Azure", "Databricks", "Snowflake"] },
+  { title: "Processing",      color: "#4a9eff", items: ["Apache Spark", "Apache Flink", "Apache Beam", "dbt + Jinja"] },
+  { title: "Streaming",       color: "#8b5cf6", items: ["Kafka", "Kinesis", "Pub/Sub", "Event Hubs"] },
+  { title: "Storage & formats",color: "#14b8a6", items: ["Apache Iceberg", "Delta Lake", "BigQuery", "S3", "ADLS"] },
+  { title: "Orchestration",   color: "#22c55e", items: ["Apache Airflow", "Databricks Workflows", "Cloud Composer"] },
+  { title: "Architecture",    color: "#f59e0b", items: ["Lakehouse", "Medallion", "Data Governance", "RBAC", "Lineage"] },
+  { title: "AI & Automation", color: "#ec4899", items: ["Generative AI", "LLM Pipelines", "Conversational Agents", "RAG"] },
+  { title: "Engineering",     color: "#94a3b8", items: ["Terraform", "GitHub Actions", "Docker", "Python", "SQL"] },
+];
+---
+
+<section id="skills" class="mx-auto max-w-6xl px-6 py-20">
+  <h2 class="section-title">What I work with</h2>
+  <p class="section-sub">
+    The same backbone on every cloud. Skills transfer cleanly across environments.
+  </p>
+
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {groups.map((g) => (
+      <div class="glass-card skill-card" style={`--group-color: ${g.color}`}>
+        <h3 class="skill-group-title">{g.title}</h3>
+        <ul class="skill-list">
+          {g.items.map((item) => (
+            <li class="skill-tag">{item}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section-title {
+    font-family: "Outfit", sans-serif;
+    font-size: 2.25rem;
+    font-weight: 800;
+  }
+
+  .section-sub {
+    margin-top: 0.5rem;
+    color: var(--color-fg-muted);
+  }
+
+  .skill-card {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .skill-group-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--group-color, var(--color-accent));
+    margin-bottom: 0.85rem;
+  }
+
+  .skill-card {
+    border-top: 2px solid var(--group-color, var(--color-line));
+  }
+
+  .skill-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  .skill-tag {
+    background: color-mix(in srgb, var(--group-color, #ff6b35) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--group-color, #ff6b35) 18%, transparent);
+    color: var(--color-fg-muted);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+  }
+
+  .skill-tag:hover {
+    color: var(--color-fg);
+    background: color-mix(in srgb, var(--group-color, #ff6b35) 14%, transparent);
+    border-color: color-mix(in srgb, var(--group-color, #ff6b35) 35%, transparent);
+  }
+</style>

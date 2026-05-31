@@ -1,0 +1,7 @@
+---
+import ProjectPage from "../../components/ProjectPage.astro";
+import { getProject } from "../../data/projects";
+
+const project = getProject("gcp-iot-streaming")!;
+---
+<ProjectPage project={project} />

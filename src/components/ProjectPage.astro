@@ -1,0 +1,18 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Footer from "./Footer.astro";
+import ProjectDetail from "./ProjectDetail.astro";
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<Base title={`${project.title} — Moises Espinoza Estrada`} description={project.tagline}>
+  <Nav />
+  <ProjectDetail project={project} />
+  <Footer />
+</Base>

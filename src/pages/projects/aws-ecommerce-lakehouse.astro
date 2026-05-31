@@ -1,0 +1,746 @@
+---
+import Base from "../../layouts/Base.astro";
+import GlowBackground from "../../components/GlowBackground.astro";
+import MetricsStrip from "../../components/MetricsStrip.astro";
+import DecisionTabs from "../../components/DecisionTabs.tsx";
+import ArchitectureShowcase from "../../components/ArchitectureShowcase.tsx";
+import Footer from "../../components/Footer.astro";
+import type { Decision } from "../../components/DecisionTabs.tsx";
+import type { ArchStep } from "../../components/ArchitectureShowcase.tsx";
+
+const metrics = [
+  { icon: "💰", value: "$123,848", label: "Total Revenue Modeled", animateTarget: 123848, prefix: "$" },
+  { icon: "🖱️", value: "5,000", label: "Raw Click Events Ingested", animateTarget: 5000 },
+  { icon: "🔀", value: "4,987", label: "User Sessions Modeled", animateTarget: 4987 },
+  { icon: "🛡️", value: "100% PASS", label: "dbt Quality Gates (5 tests)" },
+  { icon: "💲", value: "< $0.05", label: "Verified Execution Cost" },
+];
+
+const archSteps: ArchStep[] = [
+  {
+    num: "01",
+    title: "Bronze Layer",
+    subtitle: "Immutable S3 Raw Store",
+    color: "#f59e0b",
+    activeColor: "rgba(180, 83, 9, 0.05)",
+    borderActive: "#b45309",
+    shadow: "0 0 20px rgba(180, 83, 9, 0.15)",
+  },
+  {
+    num: "02",
+    title: "Silver Layer",
+    subtitle: "Glue Spark & Iceberg MERGE",
+    color: "#38bdf8",
+    activeColor: "rgba(56, 189, 248, 0.05)",
+    borderActive: "#0284c7",
+    shadow: "0 0 20px rgba(56, 189, 248, 0.15)",
+  },
+  {
+    num: "03",
+    title: "Gold Layer",
+    subtitle: "dbt Business Models",
+    color: "#eab308",
+    activeColor: "rgba(234, 179, 8, 0.05)",
+    borderActive: "#ca8a04",
+    shadow: "0 0 20px rgba(234, 179, 8, 0.15)",
+  },
+  {
+    num: "04",
+    title: "Serving Layer",
+    subtitle: "Athena & Streamlit BI",
+    color: "#10b981",
+    activeColor: "rgba(16, 185, 129, 0.05)",
+    borderActive: "#059669",
+    shadow: "0 0 20px rgba(16, 185, 129, 0.15)",
+  },
+];
+
+const codeSnippet = `<span class="code-comment"># bronze_to_silver.py (Glue Job)</span>
+<span class="code-keyword">def</span> <span class="code-entity">sessionize_clicks</span>(df_clicks, gap_seconds=<span class="code-number">1800</span>):
+    window_spec = Window.partitionBy(<span class="code-string">"user_id"</span>).orderBy(<span class="code-string">"timestamp"</span>)
+
+    <span class="code-comment"># Identify session boundaries using lag</span>
+    df_lag = df_clicks.withColumn(<span class="code-string">"prev_time"</span>, lag(<span class="code-string">"timestamp"</span>).over(window_spec))
+    df_new_session = df_lag.withColumn(
+        <span class="code-string">"is_new"</span>,
+        when(col(<span class="code-string">"timestamp"</span>).cast(<span class="code-string">"long"</span>) - col(<span class="code-string">"prev_time"</span>).cast(<span class="code-string">"long"</span>) > gap_seconds, <span class="code-number">1</span>).otherwise(<span class="code-number">0</span>)
+    )
+
+    <span class="code-comment"># Assign cumulative session ID</span>
+    session_id_col = <span class="code-entity">sum</span>(<span class="code-string">"is_new"</span>).over(window_spec)
+    <span class="code-keyword">return</span> df_new_session.withColumn(<span class="code-string">"session_id"</span>, concat(col(<span class="code-string">"user_id"</span>), lit(<span class="code-string">"_"</span>), session_id_col))`;
+
+const decisions: Decision[] = [
+  {
+    id: "iceberg",
+    label: "Apache Iceberg on AWS",
+    icon: "❄️",
+    title: "Why Apache Iceberg over Delta Lake?",
+    meta: "TABLE FORMAT SELECTION",
+    body: [
+      "While Delta Lake is extremely powerful in a Databricks-centric workspace, Apache Iceberg is a first-class citizen inside AWS Serverless platforms. AWS Glue Data Catalog and Amazon Athena support Iceberg natively without paying for bloated clusters or vendor lock-in.",
+      "Iceberg's metadata catalog handles hidden partitioning (so query analysts don't need to know the physical S3 partition layouts) and schema evolution flawlessly, saving massive engineering maintenance hours.",
+    ],
+    tags: ["AWS Glue", "Amazon Athena", "ACID Transactions"],
+  },
+  {
+    id: "costs",
+    label: "Cost-Aware Ingestion Toggle",
+    icon: "🌿",
+    title: "Cost-Aware Hybrid Ingestion Architecture",
+    meta: "INFRASTRUCTURE COST OPTIMIZATION",
+    body: [
+      "Always-on streaming infrastructures (Kinesis Data Streams, Managed Flink, CDC connectors) incur flat hourly fees regardless of throughput. For dev and testing environments, this leads to immense wasted expenditure.",
+      "I designed a hybrid path toggle driven by a single Terraform variable. Developers can run a highly economical batch path costing pennies to verify transformation logic, and flip a switch to scale to production-grade streaming without modifying a single line of Glue or dbt code.",
+    ],
+    tags: ["Terraform IaC", "AWS Budgets", "Kinesis Toggle"],
+  },
+  {
+    id: "quality",
+    label: "Fail-Closed Quality Gates",
+    icon: "🛡️",
+    title: "Fail-Closed Quality Gates (dbt Tests)",
+    meta: "DATA GOVERNANCE & RELIABILITY",
+    body: [
+      "In analytical environments, stale-but-correct data beats fresh-but-wrong numbers every single time. By building dbt data quality checks directly into the orchestration chain, any assertion failure (e.g. negative prices, null user keys) aborts the deployment pipeline before updating the public tables.",
+      "This fail-closed mechanism ensures downstream BI dashboards only read 100% verified tables, while slack alerts immediately notify the engineering team of the ingestion bottleneck.",
+    ],
+    tags: ["dbt Core", "Data Quality Tests", "Orchestration Gates"],
+  },
+  {
+    id: "quarantine",
+    label: "Quarantine Patterns",
+    icon: "📦",
+    title: "Quarantine Tables over Silent Dropping",
+    meta: "OBSERVABILITY AND FAULT ISOLATION",
+    body: [
+      "Standard ETL jobs either crash on schema errors (ruining SLAs) or discard corrupt rows silently (creating missing-data issues).",
+      "My pipeline routes malformed rows into a dedicated S3 Quarantine bucket using Spark schemas, while letting clean rows process uninterrupted. This maintains system availability for downstream consumers, while providing data engineers with a clean, isolated repository of anomalous payloads for fast root-cause analysis.",
+    ],
+    tags: ["Spark Schema Enforcement", "S3 Parquet", "Observability"],
+  },
+];
+---
+
+<Base
+  title="AWS E-Commerce Lakehouse | Moises Espinoza"
+  description="Real-Time E-Commerce Lakehouse on AWS: Clickstream and orders into an Apache Iceberg medallion lakehouse, modeled with dbt, queried in Athena."
+  project="aws"
+>
+  <link
+    slot="head"
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    crossorigin="anonymous"
+  />
+
+  <GlowBackground variant="aws" />
+
+  <!-- Full-width nav -->
+  <header class="aws-nav glass" id="aws-header">
+    <div class="aws-container nav-container">
+      <a href="/" class="logo">
+        <span class="monogram">ME</span>
+        <div class="logo-text-group">
+          <span class="logo-name">Moises Espinoza</span>
+          <span class="logo-subtitle">Sr. Data Engineer</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#challenge">Challenge</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#decisions">Decisions</a>
+      </nav>
+      <a href="/#projects" class="btn btn-secondary btn-sm nav-cta">← All Projects</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="aws-container hero-container">
+        <div class="hero-content">
+          <div class="badge-container">
+            <span class="badge">
+              <i class="fa-solid fa-layer-group"></i> Production-Ready Lakehouse
+            </span>
+          </div>
+          <h1>Real-Time E-Commerce <br /><span class="gradient-text">Lakehouse on AWS</span></h1>
+          <h2 class="hero-role">Serverless Clickstream & Order Reconciliation Pipeline</h2>
+
+          <p class="hero-subtitle">
+            <strong>The Challenge:</strong> Businesses struggle to reconcile two conflicting needs:
+            marketing demands real-time clickstream data to react to campaigns, while finance requires
+            perfectly reconciled, consistent transaction tables. Traditional databases lack scalability,
+            and unstructured S3 files create concurrent write issues and data duplication.
+          </p>
+          <p class="hero-subtitle">
+            <strong>The Solution:</strong> A robust, three-tier Medallion architecture on Amazon S3.
+            By using <strong>AWS Glue (Spark)</strong> to process clickstreams and database logs,
+            writing transactional data into <strong>Apache Iceberg</strong> format, and utilizing
+            <strong>dbt-core</strong> as a quality gate, this pipeline ensures high-velocity insights
+            and financial consistency for a few cents per run.
+          </p>
+
+          <div class="hero-tech-badges">
+            <span class="tech-badge aws"><i class="fa-brands fa-aws"></i> AWS</span>
+            <span class="tech-badge spark"><i class="fa-solid fa-bolt"></i> Spark</span>
+            <span class="tech-badge iceberg"><i class="fa-solid fa-snowflake"></i> Iceberg</span>
+            <span class="tech-badge dbt"><i class="fa-solid fa-layer-group"></i> dbt</span>
+            <span class="tech-badge tf"><i class="fa-solid fa-network-wired"></i> Terraform</span>
+            <span class="tech-badge airflow"><i class="fa-solid fa-wind"></i> Airflow</span>
+          </div>
+
+          <ul class="hero-highlights">
+            <li>
+              <i class="fa-solid fa-shield-halved highlight-icon success-color"></i>
+              <span>
+                <strong>ACID Transactions on S3:</strong> Fully implemented MERGE INTO and schema
+                evolution via Apache Iceberg, preventing data duplication.
+              </span>
+            </li>
+            <li>
+              <i class="fa-solid fa-bolt highlight-icon spark-color"></i>
+              <span>
+                <strong>Real-Time sessionization:</strong> 30-minute inactivity calculations in Glue
+                Spark with automated quarantine schema gates.
+              </span>
+            </li>
+            <li>
+              <i class="fa-solid fa-coins highlight-icon aws-color"></i>
+              <span>
+                <strong>Cost-Efficient Ingestion:</strong> Deployed a hybrid batch/streaming IaC
+                toggle, proving data models for under a nickel.
+              </span>
+            </li>
+          </ul>
+
+          <div class="hero-actions">
+            <a
+              href="https://github.com/MoisesEspinozaEs/aws-ecommerce-lakehouse"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-primary"
+            >
+              <i class="fa-brands fa-github"></i> View GitHub Repository
+            </a>
+            <a href="#architecture" class="btn btn-outline">
+              Explore Architecture <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero visual code card -->
+        <div class="hero-visual">
+          <div class="visual-card glass">
+            <div class="card-header">
+              <span class="card-dot red"></span>
+              <span class="card-dot yellow"></span>
+              <span class="card-dot green"></span>
+              <span class="card-title">global_clickstream_ingress</span>
+            </div>
+            <div class="card-body visual-body">
+              <div class="visual-pane-content">
+                <pre><code><span class="code-keyword">import</span> sys
+<span class="code-keyword">from</span> pyspark.sql <span class="code-keyword">import</span> SparkSession
+
+<span class="code-comment"># Enforce quality contract on clickstream</span>
+df_clean = df.filter(
+    (df[<span class="code-string">"user_id"</span>].isNotNull()) &
+    (df[<span class="code-string">"revenue"</span>] >= <span class="code-number">0</span>)
+)
+
+<span class="code-comment"># Transactional Upsert into Silver Layer</span>
+df_clean.write \
+    .format(<span class="code-string">"iceberg"</span>) \
+    .mode(<span class="code-string">"overwrite"</span>) \
+    .save(<span class="code-string">"glue_catalog.silver.sessions"</span>)
+
+<span class="code-keyword">print</span>(<span class="code-string">"Pipeline execution successful!"</span>)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics strip -->
+    <MetricsStrip metrics={metrics} />
+
+    <!-- Challenge -->
+    <section id="challenge" class="challenge-section">
+      <div class="aws-container">
+        <div class="section-header">
+          <span class="section-badge">The Problem</span>
+          <h2>Reconciling Speed, Quality & Infrastructure Cost</h2>
+          <p>Three friction points every modern data engineering organization faces.</p>
+        </div>
+        <div class="challenge-grid">
+          <div class="challenge-box glass">
+            <div class="box-num">01</div>
+            <h3>The Real-Time Latency Trap</h3>
+            <p>
+              Business units demand near-instant clickstream data for real-time personalization, but
+              pushing raw data straight to dashboards leads to massive performance bottlenecks and
+              processing loops.
+            </p>
+          </div>
+          <div class="challenge-box glass">
+            <div class="box-num">02</div>
+            <h3>The Silent Data Corruption</h3>
+            <p>
+              Order systems change state retroactively (refunds, edits). Appending blindly to S3
+              leads to duplication. Without transactions, analytical tables become inconsistent and
+              untrusted by finance.
+            </p>
+          </div>
+          <div class="challenge-box glass">
+            <div class="box-num">03</div>
+            <h3>The Dev-Environment Financial Bleed</h3>
+            <p>
+              Always-on streaming infrastructure (Kafka clusters, Flink jobs, operational databases)
+              charges hourly, costing thousands of dollars per month even when handling zero traffic
+              during development cycles.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="architecture-section aws-container">
+      <div class="section-header">
+        <span class="section-badge">Solution Blueprint</span>
+        <h2>Medallion Lakehouse Architecture</h2>
+        <p>
+          Multi-layered staging design guaranteeing ACID transactions, clean partitions, and
+          low-latency queries.
+        </p>
+      </div>
+      <ArchitectureShowcase
+        client:visible
+        steps={archSteps}
+        diagramSrc="/projects/aws/architecture.png"
+        diagramAlt="E-Commerce Lakehouse on AWS — Architecture Diagram"
+        codeSnippet={codeSnippet}
+      />
+    </section>
+
+    <!-- Ecosystem -->
+    <section id="ecosystem" class="ecosystem-section aws-container">
+      <div class="section-header">
+        <span class="section-badge">Tool Ecosystem</span>
+        <h2>Integrated Technologies</h2>
+        <p>Modern data stack tools leveraged to deploy and orchestrate the Lakehouse.</p>
+      </div>
+      <div class="ecosystem-grid">
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-aws"><i class="fa-brands fa-aws"></i></div>
+            <h3>Amazon Web Services</h3>
+          </div>
+          <p>
+            Acts as the compute & storage backbone (S3, Glue Catalog, Glue Serverless Spark, Amazon
+            Athena for querying, and CloudWatch logs).
+          </p>
+        </div>
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-spark"><i class="fa-solid fa-bolt"></i></div>
+            <h3>Apache Spark</h3>
+          </div>
+          <p>
+            Serverless data compute. Handles heavy bronze-to-silver validation, deduplication,
+            schema gating, and transactions on S3.
+          </p>
+        </div>
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-iceberg"><i class="fa-solid fa-snowflake"></i></div>
+            <h3>Apache Iceberg</h3>
+          </div>
+          <p>
+            Transactional open table format. Enables ACID transactions, time travel queries, hidden
+            partitioning, and MERGE capability on object storage.
+          </p>
+        </div>
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-dbt"><i class="fa-solid fa-layer-group"></i></div>
+            <h3>dbt Core</h3>
+          </div>
+          <p>
+            Analytics engineering standard. Models business logic, builds gold marts in SQL, and
+            automates rigorous quality gates.
+          </p>
+        </div>
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-tf"><i class="fa-solid fa-network-wired"></i></div>
+            <h3>Terraform</h3>
+          </div>
+          <p>
+            Infrastructure as Code. Deploys the entire cloud catalog, bucket layouts, budget
+            alarms, and streaming architecture declaratively.
+          </p>
+        </div>
+        <div class="eco-card glass">
+          <div class="eco-header">
+            <div class="eco-icon-wrapper eco-airflow"><i class="fa-solid fa-wind"></i></div>
+            <h3>Apache Airflow</h3>
+          </div>
+          <p>
+            Workflow Orchestration. Drives the fail-closed dependency graph, scheduling Glue spark
+            transforms followed immediately by dbt gates.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decisions -->
+    <section id="decisions" class="decisions-section aws-container">
+      <div class="section-header">
+        <span class="section-badge">Technical Rationale</span>
+        <h2>Key Engineering Decisions</h2>
+        <p>Architectural trade-offs explained with a production-first perspective.</p>
+      </div>
+      <DecisionTabs client:visible decisions={decisions} />
+    </section>
+
+  </main>
+
+  <Footer />
+</Base>
+
+<script>
+  const header = document.getElementById("aws-header");
+  if (header) {
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 50);
+    });
+  }
+</script>
+
+<style is:global>
+  /* ─── AWS project page globals ─────────────────────────────── */
+  [data-project="aws"] body,
+  [data-project="aws"] {
+    background-color: #07060f;
+    color: #f8fafc;
+    font-family: "Inter", sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Dot grid background */
+  [data-project="aws"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+    background-size: 24px 24px;
+    z-index: -3;
+    pointer-events: none;
+  }
+
+  /* Containers */
+  .aws-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* Glass card */
+  .glass {
+    background: rgba(13, 11, 26, 0.45);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glass:hover {
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 15px 45px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* Outfit headings on AWS page */
+  [data-project="aws"] h1,
+  [data-project="aws"] h2,
+  [data-project="aws"] h3,
+  [data-project="aws"] h4 {
+    font-family: "Outfit", sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  [data-project="aws"] h1 { font-size: 4rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1rem; }
+  [data-project="aws"] h2 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+  [data-project="aws"] h3 { font-size: 1.4rem; font-weight: 700; }
+  [data-project="aws"] p  { color: #94a3b8; font-size: 1rem; line-height: 1.65; }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #a78bfa 0%, #6366f1 45%, #ff9900 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(139,92,246,0.2));
+  }
+
+  /* ─── Full-width nav ────────────────────────────────────────── */
+  .aws-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-radius: 0;
+    background: rgba(7, 6, 15, 0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .aws-nav.scrolled {
+    background: rgba(7, 6, 15, 0.95);
+    border-bottom-color: rgba(255,255,255,0.1);
+    box-shadow: 0 1px 24px rgba(0,0,0,0.5);
+  }
+  .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 2rem; }
+  .logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .monogram {
+    background: #4a9eff;
+    color: #fff; font-weight: 800; width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    letter-spacing: 0.02em; font-family: "Outfit", sans-serif;
+    box-shadow: 0 0 12px rgba(74, 158, 255, 0.35);
+  }
+  .logo-text-group { display: flex; flex-direction: column; line-height: 1.15; }
+  .logo-name { font-weight: 700; font-size: 0.95rem; color: #f8fafc; font-family: "Outfit", sans-serif; }
+  .logo-subtitle { font-size: 0.6rem; color: #4a9eff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .nav-links { display: flex; gap: 1.75rem; }
+  .nav-links a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.3s; }
+  .nav-links a:hover { color: #f8fafc; }
+
+  /* ─── Buttons ───────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.85rem 2rem; border-radius: 9999px; font-weight: 600;
+    font-size: 0.95rem; text-decoration: none; cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1); border: 1px solid transparent;
+  }
+  .btn i { margin-right: 0.5rem; }
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #4f46e5 100%);
+    color: #fff; box-shadow: 0 4px 20px rgba(139,92,246,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 25px rgba(139,92,246,0.55); }
+  .btn-secondary { background: rgba(255,255,255,0.05); color: #f8fafc; border-color: rgba(255,255,255,0.07); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+  .btn-outline { background: transparent; color: #f8fafc; border-color: rgba(255,255,255,0.15); }
+  .btn-outline:hover { border-color: #8b5cf6; background: rgba(139,92,246,0.05); }
+  .btn-sm { padding: 0.45rem 1.25rem; font-size: 0.85rem; }
+
+  /* ─── Hero ──────────────────────────────────────────────────── */
+  .hero-section { padding: 11rem 0 5rem; }
+  .hero-container { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center; }
+  .badge-container { margin-bottom: 1.25rem; }
+  .badge {
+    background: rgba(255,153,0,0.08); color: #ff9900;
+    border: 1px solid rgba(255,153,0,0.22); padding: 0.4rem 1.15rem;
+    border-radius: 9999px; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.03em; display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .hero-role { font-family: "Outfit", sans-serif; font-size: 1.5rem; font-weight: 600; color: #94a3b8; margin-bottom: 1.25rem; }
+  .hero-subtitle { font-size: 1.05rem; font-weight: 300; margin-bottom: 1.75rem; }
+  .hero-subtitle strong { color: #f8fafc; }
+
+  .hero-tech-badges { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 2rem; }
+  .tech-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem;
+    border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02);
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .tech-badge:hover { transform: translateY(-2px); border-color: currentColor; }
+  .tech-badge.aws   { color: #ff9900; background: rgba(255,153,0,0.05); border-color: rgba(255,153,0,0.15); }
+  .tech-badge.spark { color: #e25a1b; background: rgba(226,90,27,0.05); border-color: rgba(226,90,27,0.15); }
+  .tech-badge.iceberg { color: #1b7a9e; background: rgba(27,122,158,0.05); border-color: rgba(27,122,158,0.15); }
+  .tech-badge.dbt   { color: #ff694b; background: rgba(255,105,75,0.05); border-color: rgba(255,105,75,0.15); }
+  .tech-badge.tf    { color: #7b42bc; background: rgba(123,66,188,0.05); border-color: rgba(123,66,188,0.15); }
+  .tech-badge.airflow { color: #017cee; background: rgba(1,124,238,0.05); border-color: rgba(1,124,238,0.15); }
+
+  .hero-highlights { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 2.5rem; }
+  .hero-highlights li { display: flex; align-items: flex-start; gap: 0.85rem; font-size: 0.95rem; color: #94a3b8; }
+  .hero-highlights li strong { color: #f8fafc; }
+  .highlight-icon { font-size: 1rem; margin-top: 0.2rem; width: 16px; text-align: center; }
+  .success-color { color: #10b981; filter: drop-shadow(0 0 5px rgba(16,185,129,0.3)); }
+  .spark-color   { color: #e25a1b; filter: drop-shadow(0 0 5px rgba(226,90,27,0.3)); }
+  .aws-color     { color: #ff9900; filter: drop-shadow(0 0 5px rgba(255,153,0,0.3)); }
+
+  .hero-actions { display: flex; gap: 1.25rem; }
+
+  /* Hero visual card */
+  .hero-visual { position: relative; }
+  .visual-card { overflow: hidden; }
+  .card-header {
+    background: rgba(8,6,18,0.7); padding: 0.8rem 1.25rem;
+    display: flex; align-items: center; gap: 0.4rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .card-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .card-dot.red    { background: #ef4444; }
+  .card-dot.yellow { background: #f59e0b; }
+  .card-dot.green  { background: #10b981; }
+  .card-title { margin-left: 0.75rem; font-size: 0.75rem; font-family: monospace; color: #94a3b8; }
+  .visual-body { background: rgba(7,5,14,0.9); }
+  .visual-pane-content { padding: 1.75rem; }
+  .visual-pane-content pre { font-family: monospace; font-size: 0.85rem; line-height: 1.55; margin: 0; }
+
+  /* Code colors */
+  .code-keyword { color: #f43f5e; }
+  .code-comment { color: #64748b; }
+  .code-string  { color: #34d399; }
+  .code-number  { color: #38bdf8; }
+  .code-entity  { color: #fbbf24; }
+
+  /* ─── Metrics strip ─────────────────────────────────────────── */
+  .metrics-strip-section { padding: 2rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .metrics-strip {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 1.5rem; padding: 1.75rem 2.5rem;
+    border-color: rgba(255,153,0,0.1);
+    background: linear-gradient(135deg, rgba(13,11,26,0.65) 0%, rgba(255,153,0,0.015) 100%);
+  }
+  .metric-item { display: flex; align-items: center; gap: 1rem; flex: 1; border-right: 1px solid rgba(255,255,255,0.07); }
+  .metric-item:last-child { border-right: none; }
+  .metric-item-icon { font-size: 1.5rem; }
+  .metric-item-info { display: flex; flex-direction: column; gap: 0.15rem; }
+  .metric-item-num { font-family: "Outfit", sans-serif; font-size: 1.6rem; font-weight: 800; color: #fff; line-height: 1.1; }
+  .metric-item-lbl { font-size: 0.725rem; color: #94a3b8; font-weight: 500; letter-spacing: 0.01em; }
+
+  /* ─── Section headers ───────────────────────────────────────── */
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-badge {
+    background: rgba(139,92,246,0.1); color: #8b5cf6;
+    border: 1px solid rgba(139,92,246,0.25); padding: 0.35rem 1rem;
+    border-radius: 9999px; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.05em; display: inline-block; margin-bottom: 1rem;
+  }
+
+  /* ─── Challenge ─────────────────────────────────────────────── */
+  .challenge-section { padding: 6rem 2rem; background: rgba(10,8,22,0.4); border-top: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02); }
+  .challenge-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; }
+  .challenge-box { padding: 3rem 2.25rem; position: relative; overflow: hidden; }
+  .box-num {
+    position: absolute; top: -10px; right: -10px;
+    font-family: "Outfit", sans-serif; font-size: 5rem; font-weight: 900;
+    color: rgba(255,255,255,0.02); line-height: 1;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .challenge-box:hover .box-num { color: rgba(139,92,246,0.05); }
+  .challenge-box h3 { margin-bottom: 1rem; }
+
+  /* ─── Architecture ──────────────────────────────────────────── */
+  .architecture-section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .architecture-layout { display: flex; flex-direction: column; gap: 2.5rem; }
+  .steps-menu-horizontal { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.25rem; }
+  .step-link {
+    display: flex; flex-direction: column; padding: 1.5rem; border-radius: 16px;
+    cursor: pointer; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.07);
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-align: left;
+  }
+  .step-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .step-num-circle {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Outfit", sans-serif; font-size: 0.75rem; font-weight: 700;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    border: 1px solid;
+  }
+  .step-link h4 { font-family: "Outfit", sans-serif; font-size: 1rem; color: #94a3b8; transition: color 0.3s; }
+  .step-link p  { font-size: 0.85rem; line-height: 1.4; color: #94a3b8; }
+
+  .showcase-panel { overflow: hidden; width: 100%; }
+  .panel-header { background: rgba(8,6,18,0.6); display: flex; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .panel-tab {
+    padding: 1.25rem 2rem; font-weight: 600; font-size: 0.95rem; color: #94a3b8;
+    cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 0.5rem;
+    border-right: 1px solid rgba(255,255,255,0.07); background: transparent; border-bottom: none; border-left: none; border-top: none;
+  }
+  .panel-tab.active { color: #8b5cf6; background: rgba(139,92,246,0.04); }
+  .panel-body { padding: 2.5rem; background: rgba(7,5,14,0.6); }
+  .showcase-content { width: 100%; }
+  .image-wrapper { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.07); background: rgba(0,0,0,0.2); }
+  .zoom-image { width: 100%; height: auto; display: block; transition: transform 0.6s ease; }
+  .zoom-image:hover { transform: scale(1.015); }
+  .showcase-code-box { background: rgba(7,5,14,0.9); padding: 1.75rem; border-radius: 12px; overflow-x: auto; font-family: monospace; font-size: 0.85rem; line-height: 1.55; border: 1px solid rgba(255,255,255,0.07); width: 100%; }
+
+  /* ─── Ecosystem ─────────────────────────────────────────────── */
+  .ecosystem-section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .ecosystem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .eco-card { padding: 2.25rem; }
+  .eco-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+  .eco-icon-wrapper { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; border: 1px solid rgba(255,255,255,0.08); }
+  .eco-aws     { background: rgba(255,153,0,0.08);  color: #ff9900; border-color: rgba(255,153,0,0.2); }
+  .eco-spark   { background: rgba(226,90,27,0.08);  color: #e25a1b; border-color: rgba(226,90,27,0.2); }
+  .eco-iceberg { background: rgba(27,122,158,0.08); color: #1b7a9e; border-color: rgba(27,122,158,0.2); }
+  .eco-dbt     { background: rgba(255,105,75,0.08); color: #ff694b; border-color: rgba(255,105,75,0.2); }
+  .eco-tf      { background: rgba(123,66,188,0.08); color: #7b42bc; border-color: rgba(123,66,188,0.2); }
+  .eco-airflow { background: rgba(1,124,238,0.08);  color: #017cee; border-color: rgba(1,124,238,0.2); }
+  .eco-card h3 { font-size: 1.15rem; font-weight: 700; }
+  .eco-card p  { font-size: 0.9rem; line-height: 1.55; }
+
+  /* ─── Decisions ─────────────────────────────────────────────── */
+  .decisions-section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .interactive-decisions { display: grid; grid-template-columns: 0.35fr 0.65fr; gap: 3rem; align-items: center; max-width: 950px; margin: 0 auto; }
+  .decision-tabs { display: flex; flex-direction: column; gap: 1rem; }
+  .decision-tab-btn {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07);
+    padding: 1.25rem; border-radius: 14px; color: #94a3b8; font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; text-align: left;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .decision-tab-icon { font-size: 1.1rem; }
+  .decision-tab-btn:hover { background: rgba(255,255,255,0.05); color: #f8fafc; }
+  .decision-tab-btn.active { background: linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(79,70,229,0.1) 100%); border-color: #8b5cf6; color: #f8fafc; box-shadow: 0 0 15px rgba(139,92,246,0.15); }
+
+  .decision-content { padding: 3rem; }
+  .decision-pane.active { display: block; }
+  .decision-pane h3 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .decision-meta { font-size: 0.75rem; font-weight: 700; color: #ff9900; letter-spacing: 0.05em; }
+  .decision-pane hr { border: none; height: 1px; background: rgba(255,255,255,0.07); margin: 1.5rem 0; }
+  .decision-pane p { margin-bottom: 1.25rem; }
+  .tech-stack-used { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .tech-stack-used span { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; color: #94a3b8; }
+
+  /* ─── Responsive ────────────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    [data-project="aws"] .hero-container { grid-template-columns: 1fr; gap: 3.5rem; text-align: center; }
+    [data-project="aws"] .hero-content { display: flex; flex-direction: column; align-items: center; }
+    [data-project="aws"] .hero-actions { justify-content: center; }
+    [data-project="aws"] .hero-highlights { text-align: left; }
+    [data-project="aws"] .metrics-strip { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 2rem; }
+    [data-project="aws"] .metric-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 0.75rem; width: 100%; }
+    [data-project="aws"] .metric-item:last-child { border-bottom: none; padding-bottom: 0; }
+    [data-project="aws"] .challenge-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    [data-project="aws"] .steps-menu-horizontal { grid-template-columns: repeat(2,1fr); }
+    [data-project="aws"] .ecosystem-grid { grid-template-columns: repeat(2,1fr); }
+    [data-project="aws"] .interactive-decisions { grid-template-columns: 1fr; }
+    [data-project="aws"] .contact-wrapper { grid-template-columns: 1fr; }
+    [data-project="aws"] .profile-card { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  }
+
+  @media (max-width: 768px) {
+    [data-project="aws"] h1 { font-size: 3rem; }
+    [data-project="aws"] .aws-nav { width: 95%; padding: 0.75rem 1.5rem; }
+    [data-project="aws"] .nav-links { display: none; }
+    [data-project="aws"] .steps-menu-horizontal { grid-template-columns: 1fr; }
+    [data-project="aws"] .ecosystem-grid { grid-template-columns: 1fr; }
+    [data-project="aws"] .decision-content { padding: 2rem 1.5rem; }
+    [data-project="aws"] .profile-card, [data-project="aws"] .cta-card { padding: 2.5rem 1.5rem; }
+    [data-project="aws"] .footer-container { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>

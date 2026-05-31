@@ -1,0 +1,124 @@
+---
+import PipelineFlow from "./PipelineFlow.tsx";
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const isAws = project.slug === "aws-ecommerce-lakehouse";
+---
+
+<article class="mx-auto max-w-5xl px-6 py-16">
+  <a href="/#projects" class="font-mono text-sm text-[var(--color-fg-muted)] transition hover:text-[var(--color-accent)]">
+    ← all projects
+  </a>
+
+  <!-- Header -->
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <span
+      class="rounded-md px-2.5 py-1 font-mono text-xs font-semibold"
+      style={`background:${project.accent}22; color:${project.accent}`}
+    >
+      {project.cloud}
+    </span>
+    <span class="font-mono text-xs text-[var(--color-fg-muted)]">{project.domain}</span>
+    {project.status === "live" && (
+      <span class="rounded-md bg-[#27c93f22] px-2.5 py-1 font-mono text-xs font-semibold text-[#27c93f]">
+        Live · deployable
+      </span>
+    )}
+  </div>
+
+  <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">{project.title}</h1>
+  <p class="mt-4 max-w-2xl text-lg text-[var(--color-fg-muted)]">{project.summary}</p>
+
+  {project.repo && (
+    <a
+      href={project.repo}
+      target="_blank"
+      rel="noopener"
+      class="mt-6 inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-[var(--color-accent-soft)]"
+    >
+      View on GitHub →
+    </a>
+  )}
+
+  <!-- Metrics -->
+  <div class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+    {project.metrics.map((m) => (
+      <div class="rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] p-5">
+        <p class="text-2xl font-extrabold text-[var(--color-accent)]">{m.value}</p>
+        <p class="mt-1 text-xs text-[var(--color-fg-muted)]">{m.label}</p>
+      </div>
+    ))}
+  </div>
+
+  <!-- Pipeline (AWS gets the animated React Flow) -->
+  {isAws && (
+    <section class="mt-14">
+      <h2 class="text-2xl font-bold">The pipeline</h2>
+      <p class="mt-2 text-[var(--color-fg-muted)]">
+        Data flows left to right, raw to gold. Animated edges show where it moves.
+      </p>
+      <div class="mt-6 overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)]">
+        <PipelineFlow client:visible />
+      </div>
+    </section>
+  )}
+
+  <!-- Problem -->
+  <section class="mt-14">
+    <h2 class="text-2xl font-bold">The problem</h2>
+    <p class="mt-3 max-w-2xl text-[var(--color-fg-muted)]">{project.problem}</p>
+  </section>
+
+  <!-- Highlights -->
+  <section class="mt-14">
+    <h2 class="text-2xl font-bold">Engineering decisions</h2>
+    <ul class="mt-4 space-y-3">
+      {project.highlights.map((h) => (
+        <li class="flex gap-3 text-[var(--color-fg-muted)]">
+          <span class="mt-1 text-[var(--color-accent)]">▹</span>
+          <span>{h}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Stack -->
+  <section class="mt-14">
+    <h2 class="text-2xl font-bold">Stack</h2>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {project.stack.map((s) => (
+        <span class="rounded-md border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-3 py-1.5 text-sm text-[var(--color-fg-muted)]">
+          {s.name}
+        </span>
+      ))}
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  {project.screenshots.length > 0 && (
+    <section class="mt-14">
+      <h2 class="text-2xl font-bold">From the real run</h2>
+      <div class="mt-6 grid gap-6">
+        {project.screenshots.map((shot) => (
+          <figure class="overflow-hidden rounded-xl border border-[var(--color-line)]">
+            <img src={shot.src} alt={shot.caption} class="w-full" loading="lazy" />
+            <figcaption class="bg-[var(--color-ink-soft)] px-4 py-2 text-xs text-[var(--color-fg-muted)]">
+              {shot.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {project.status === "showcase" && (
+    <p class="mt-14 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] p-5 text-sm text-[var(--color-fg-muted)]">
+      This project is published as a detailed architecture and code reference.
+      The repo and live walkthrough are on the way.
+    </p>
+  )}
+</article>

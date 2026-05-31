@@ -1,0 +1,65 @@
+---
+export interface Metric {
+  icon: string;
+  value: string;
+  label: string;
+  animateTarget?: number;
+  prefix?: string;
+}
+
+interface Props {
+  metrics: Metric[];
+}
+const { metrics } = Astro.props;
+---
+
+<section id="metrics-strip" class="metrics-strip-section">
+  <div class="metrics-strip glass">
+    {metrics.map((m, i) => (
+      <div class="metric-item">
+        <div class="metric-item-icon" set:html={m.icon} />
+        <div class="metric-item-info">
+          <span
+            class="metric-item-num"
+            data-target={m.animateTarget}
+            data-prefix={m.prefix ?? ""}
+            data-static={!m.animateTarget ? m.value : undefined}
+          >
+            {m.value}
+          </span>
+          <span class="metric-item-lbl">{m.label}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.querySelectorAll<HTMLElement>(".metric-item-num[data-target]").forEach((el) => {
+    const target = parseInt(el.dataset.target ?? "0", 10);
+    const prefix = el.dataset.prefix ?? "";
+    if (isNaN(target)) return;
+
+    const proxy = { val: 0 };
+    gsap.to(proxy, {
+      val: target,
+      duration: 1.8,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: el,
+        start: "top 88%",
+        once: true,
+      },
+      onUpdate() {
+        el.textContent = prefix + Math.floor(proxy.val).toLocaleString();
+      },
+      onComplete() {
+        el.textContent = prefix + target.toLocaleString();
+      },
+    });
+  });
+</script>

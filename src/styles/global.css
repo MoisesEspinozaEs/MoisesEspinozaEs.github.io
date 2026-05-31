@@ -1,0 +1,383 @@
+@import "tailwindcss";
+
+/* Design tokens for the portfolio. Dark, technical, with one warm accent. */
+@theme {
+  --color-ink: #0d1117;
+  --color-ink-soft: #161b22;
+  --color-line: #283040;
+  --color-fg: #e6edf3;
+  --color-fg-muted: #9aa7b8;
+  --color-accent: #ff6b35;
+  --color-accent-soft: #ff8c5f;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-display: "Outfit", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Hero component styles ─────────────────────────────────── */
+.hero-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-photo-row {
+  margin-bottom: 2.5rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Profile photo with glowing ring */
+.photo-ring {
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #4a9eff 0%, #7ec8ff 100%);
+  box-shadow: 0 0 40px rgba(74, 158, 255, 0.28), 0 0 80px rgba(74, 158, 255, 0.1);
+  margin-bottom: 1.5rem;
+}
+
+.photo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.hero-role-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  color: #4a9eff;
+  margin-bottom: 0.5rem;
+}
+
+.hero-name {
+  font-family: "Outfit", sans-serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+}
+
+.hero-bio-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.hero-bio-text p {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-fg-muted);
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--color-accent);
+  color: #000;
+  padding: 0.65rem 1.5rem;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.25s, transform 0.2s;
+}
+.cta-primary:hover {
+  background: var(--color-accent-soft);
+  transform: translateY(-1px);
+}
+
+.cta-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-fg);
+  text-decoration: none;
+  transition: border-color 0.25s, color 0.25s;
+}
+.cta-outline:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Pipeline viz wrapper — natural height so align-items:center works on the grid */
+.hero-pipeline-wrapper {
+  align-self: center;
+}
+
+/* Terminal card */
+.hero-terminal-wrapper {
+  border-radius: 16px;
+  border: 1px solid var(--color-line);
+  background: rgba(22, 27, 34, 0.75);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.terminal-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.75rem 1.25rem;
+  background: rgba(13, 17, 23, 0.7);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.dot-red    { background: #ff5f56; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green  { background: #27c93f; }
+
+.terminal-title {
+  margin-left: 0.75rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--color-fg-muted);
+}
+
+.terminal-body {
+  padding: 1.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  color: var(--color-fg-muted);
+}
+
+.t-prompt  { color: var(--color-accent); }
+.t-cmd     { color: var(--color-fg); }
+.t-success { color: #27c93f; }
+.t-muted   { color: var(--color-fg-muted); opacity: 0.6; }
+
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .hero-name { font-size: 2.8rem; }
+  .photo-ring { width: 180px; height: 180px; }
+}
+
+@media (max-width: 640px) {
+  .hero-name { font-size: 2.2rem; }
+  .photo-ring { width: 150px; height: 150px; }
+}
+
+/* ─── Pipeline Viz component ─────────────────────────────────── */
+.pipeline-viz {
+  background: rgba(22, 27, 34, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+.pipeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 0.75rem;
+}
+
+.pipeline-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  color: var(--color-fg-muted);
+  letter-spacing: 0.04em;
+}
+
+.pipeline-live {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  color: #22c55e;
+  font-weight: 600;
+}
+
+.pipe-stage {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-left: 3px solid transparent;
+  transition: background 0.2s;
+}
+
+.pipe-body {
+  flex: 1;
+}
+
+.pipe-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.pipe-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.pipe-tool {
+  font-size: 0.68rem;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--color-fg-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+}
+
+.pipe-connector {
+  margin-left: 1.1rem;
+  height: 22px;
+  position: relative;
+  overflow: hidden;
+  width: 2px;
+}
+
+.pipe-line {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+}
+
+.pipe-dot {
+  position: absolute;
+  left: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.pipe-dot-a { animation: pipe-flow 1.6s ease-in infinite 0s; }
+.pipe-dot-b { animation: pipe-flow 1.6s ease-in infinite 0.8s; }
+
+@keyframes pipe-flow {
+  0%   { top: -4px; opacity: 0.9; }
+  80%  { opacity: 0.4; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.pipeline-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.pipe-cloud-badge {
+  font-size: 0.68rem;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 5px;
+  letter-spacing: 0.04em;
+}
+
+.pipe-cloud-badge.aws   { background: rgba(255, 153, 0, 0.12); color: #ff9900; border: 1px solid rgba(255, 153, 0, 0.2); }
+.pipe-cloud-badge.gcp   { background: rgba(66, 133, 244, 0.12); color: #4285f4; border: 1px solid rgba(66, 133, 244, 0.2); }
+.pipe-cloud-badge.azure { background: rgba(0, 120, 212, 0.12); color: #50b3f5; border: 1px solid rgba(0, 120, 212, 0.2); }
+.pipe-cloud-badge.db    { background: rgba(255, 68, 0, 0.1); color: #ff6d3b; border: 1px solid rgba(255, 68, 0, 0.2); }
+.pipe-cloud-badge.sf    { background: rgba(41, 182, 246, 0.1); color: #29b6f6; border: 1px solid rgba(41, 182, 246, 0.2); }
+
+/* ─── Glassmorphic card (shared home utility) ────────────────── */
+.glass-card {
+  background: rgba(22, 27, 34, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.glass-card:hover {
+  border-color: rgba(255, 107, 53, 0.25);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Project-scoped tokens — override globals only on project pages */
+[data-project="aws"] {
+  --color-ink: #07060f;
+  --color-ink-soft: #0d0b1f;
+  --color-line: rgba(255, 255, 255, 0.07);
+  --color-card: rgba(13, 11, 26, 0.45);
+  --color-border-glow: rgba(255, 255, 255, 0.07);
+  --color-primary: #8b5cf6;
+  --color-secondary: #4f46e5;
+  --color-project-accent: #ff9900;
+  --color-success: #10b981;
+  --transition-premium: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-project="azure"] {
+  --color-project-accent: #0078D4;
+  --color-primary: #50b3f5;
+}
+
+[data-project="gcp"] {
+  --color-project-accent: #4285F4;
+  --color-primary: #34a853;
+}
